@@ -1,0 +1,14 @@
+# E000072 protocol (fixed before the final run)
+probe_seed: 20261272
+n_per_type: 15           # 4 task types -> 60 tasks
+arms: [noplan, plan2, plan5, plan15]
+max_len: 8192
+max_new_tokens: 300
+max_steps: 10
+token_reduction_min: 0.10   # C1: mean input-token reduction, plan5 against noplan
+margin_pp: 3.0              # C2: accuracy plan5 - noplan non-inferiority margin
+long_gain_max_pp: 5.0       # C3: accuracy plan15 - plan5 must stay below this
+gate: [0.20, 0.90]          # noplan accuracy must lie in this range
+bootstrap: 10000
+bootstrap_seed: 20261278
+model: Qwen/Qwen2.5-7B-Instruct-AWQ (vLLM, greedy)

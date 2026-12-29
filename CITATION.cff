@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this experiment, please cite it as below."
+title: "E000072: Length of the initial plan in a simulated tool loop: accuracy and input tokens of a local 7B model with plans of 0, 2, 5 and 15 lines"
+type: dataset
+authors:
+  - family-names: "Gomes de Barros"
+    given-names: "Vinicius"
+    orcid: "https://orcid.org/0009-0008-5124-9603"
+version: "1.0.0"
+date-released: "2026-12-29"
+license: CC-BY-4.0
+repository-code: "https://github.com/TheVini/experimentsAI-E000072"
+identifiers:
+  - type: url
+    value: "https://huggingface.co/spaces/Vigomba/experimentsAI"
+    description: "Hugging Face Space listing all published experiments"
+abstract: "Planning before acting is common in agent loops, but the length of the plan is rarely varied. In a simulated shop-catalogue tool loop with two lookup tools (60 tasks of four types, four arms, 240 loops) we asked a local 4-bit 7B model (Qwen2.5-7B-Instruct) for no plan or a plan of at most 2, 5 or 15 lines. Accuracy was 36.7% without a plan and 58.3%, 53.3% and 60.0% with plans; input tokens per task were 619, 800, 643 and 765. A plan of 5 lines did not cut input tokens (+4%) but raised accuracy by 16.7 pp [+6.7, +26.7]; whether 15 lines add more than 5 could not be decided (+6.7 pp [-16.7, +33.3])."
+keywords:
+  - "plan length"
+  - "tool loop"
+  - "input tokens"
+  - "agents"
+  - "Qwen2.5"

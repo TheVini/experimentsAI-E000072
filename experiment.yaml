@@ -1,0 +1,156 @@
+id: E000072
+title: 'Length of the initial plan in a simulated tool loop: accuracy and input tokens of a local 7B model with plans of 0,
+  2, 5 and 15 lines'
+slug: plan-length
+status: concluded
+derived_from: E000022
+techniques:
+- simulated shop-catalogue tool loop (price and stock tools)
+- four task types with checkable answers
+- plan length cap as the only difference between arms (0, 2, 5, 15 lines)
+- stepwise batched generation with tool results returned as user messages
+- input-token accounting over all loop steps
+- local LLM inference (vLLM, greedy)
+- cluster bootstrap over four task types
+references:
+- title: Do Agents Need to Plan Step-by-Step? Rethinking Planning Horizon in Data-Centric Tool Calling (arXiv:2605.08477),
+    found in the 2026-12-29 searches
+  url: https://arxiv.org/abs/2605.08477
+  reason: full-horizon planning matches step-by-step accuracy with 2 to 3 times fewer input tokens; does not vary the length
+    of the plan
+- title: 'ToolMATH: a diagnostic benchmark for long-horizon tool use (arXiv:2602.21265), found in the 2026-12-29 searches'
+  url: https://arxiv.org/abs/2602.21265
+  reason: Plan+ReAct helps Qwen2.5-7B more consistently at higher hop counts
+- title: Do LLM Agents Execute the Plans They Declare? (arXiv:2609.38108), found in the 2026-12-29 searches
+  url: https://arxiv.org/abs/2609.38108
+  reason: a plan given to a ReAct loop is often enough for short tasks; execution fidelity matters for long horizons
+- title: E000022 (this repository)
+  url: https://github.com/TheVini/experimentsAI-E000022
+  reason: 'parent: tool-output handling in coding-agent loops, same local setup'
+fields:
+- agent tool use
+- context engineering
+- LLM evaluation
+hypothesis:
+  h1: In a simulated shop-catalogue tool loop (tools price(item) and stock(item), at most 10 steps, 60 tasks of four types),
+    asking Qwen2.5-7B-Instruct-AWQ (greedy decoding) for a plan of at most 5 numbered lines before the first tool call (plan5)
+    cuts the mean input tokens summed over the loop by at least 10% against going straight to the tool calls (noplan) (C1,
+    lower end of the 95% bootstrap interval over tasks), does not lose more than 3.0 percentage points of accuracy (C2, non-inferiority,
+    one-sided cluster bootstrap over the four task types), and a plan of at most 15 lines (plan15) adds less than 5.0 points
+    of accuracy over plan5 (C3), Holm over C1 to C3, alpha 0.05, provided noplan accuracy lies between 20% and 90% (gate).
+  h0: The token reduction is below 10%, or plan5 loses 3.0 pp or more against noplan, or plan15 gains 5.0 pp or more over
+    plan5, or the gate fails and the test is uninformative.
+  preregistered_on: '2026-12-29'
+  preregistered_commit: 9cb18f5f
+authors:
+- family-names: Gomes de Barros
+  given-names: Vinicius
+  orcid: https://orcid.org/0009-0008-5124-9603
+version: 1.0.0
+license:
+  code: MIT
+  text: CC-BY-4.0
+keywords:
+- plan length
+- tool loop
+- input tokens
+- agents
+- Qwen2.5
+pros:
+- Pre-registered with a validity gate that passed (noplan 36.7%) so a gain was measurable; the same tasks in all four arms;
+  plan length was the only change
+- Large and clear gain from any plan on a 7B model (+16.7 to +23.3 pp) at about the same input tokens for plan5 (+4%)
+- Measured the input tokens over the whole loop and the output tokens separately
+cons:
+- '60 tasks and four clusters: wide intervals (C3 interval -16.7 to +33.3), so the dose-response between 2, 5 and 15 lines
+  is not resolved'
+- Simulated catalogue with two lookup tools and short loops; no tool-definition length, no dependent chains, no real coding
+  loop
+- One 4-bit 7B model; a single wording of the plan instruction; the plan stays in the history and raises the input tokens
+  of every later step
+potential_benefits: 'Practical: for a small local model in a short tool loop, asking for a short plan before the first tool
+  call raised the share of correct final answers by 17 to 23 points at similar input tokens (plan5); a plan of two lines was
+  already enough in this test; do not expect token savings from the plan itself'
+conclusion: 'H1 is not supported: of the three confirmatory claims only the accuracy claim was confirmed, because a plan raised
+  accuracy instead of saving tokens. In a simulated shop-catalogue tool loop (60 tasks of four types, 240 loops) Qwen2.5-7B-Instruct-AWQ
+  answered 36.7% of the tasks correctly when it went straight to the tool calls (noplan, 619 input tokens per task), 58.3%
+  with a plan of at most 2 lines (800 tokens), 53.3% with at most 5 lines (643 tokens) and 60.0% with at most 15 lines (765
+  tokens). C1 (plan5 cuts input tokens by at least 10%) was not confirmed: plan5 used 4% more (-11.7 pp reduction, interval
+  [-27.8, +2.7]); C2 (plan5 not worse than noplan by 3 pp) was confirmed with room to spare (+16.7 pp, interval [+6.7, +26.7]);
+  C3 (plan15 adds less than 5 pp over plan5) was not confirmed (+6.7 pp, interval [-16.7, +33.3], too wide to decide). The
+  plan arms made fewer steps (3.4 to 3.6 against 4.2 for noplan except plan2 at 4.4) but wrote more tokens (output 88 to 145
+  against 36), and the gain was uneven across types (diff 0% to 27% and 73%, total 13% to 40%, instock 60% to 73% and 47%).
+  Limits: a simulated catalogue with two lookup tools and 2 to 4 calls per task, four task types (four clusters), one 4-bit
+  7B model, 15 tasks per type; the accuracy gain is large but the intervals are wide and the dose-response is not monotone,
+  so the best plan length is not identified.'
+abstract: Planning before acting is common in agent loops, but the length of the plan is rarely varied. In a simulated shop-catalogue
+  tool loop with two lookup tools (60 tasks of four types, four arms, 240 loops) we asked a local 4-bit 7B model (Qwen2.5-7B-Instruct)
+  for no plan or a plan of at most 2, 5 or 15 lines. Accuracy was 36.7% without a plan and 58.3%, 53.3% and 60.0% with plans;
+  input tokens per task were 619, 800, 643 and 765. A plan of 5 lines did not cut input tokens (+4%) but raised accuracy by
+  16.7 pp [+6.7, +26.7]; whether 15 lines add more than 5 could not be decided (+6.7 pp [-16.7, +33.3]).
+concluded_on: '2026-12-29'
+findings:
+- id: F-263
+  kind: mixed
+  statement: In a simulated shop-catalogue tool loop (60 tasks, four types) a plan of at most 5 lines before the first tool
+    call raised Qwen2.5-7B-Instruct-AWQ accuracy from 36.7% to 53.3% (+16.7 pp [+6.7, +26.7], C2 confirmed) but did not cut
+    input tokens (643 against 619, C1 not confirmed); a plan of 15 lines gained +6.7 pp over 5 lines with an interval too
+    wide to decide (C3 not confirmed, [-16.7, +33.3]); H1 not supported.
+- id: F-264
+  kind: exploratory
+  statement: 'Plan length was not monotone: accuracy 36.7% (none), 58.3% (2 lines), 53.3% (5), 60.0% (15) with input tokens
+    619, 800, 643, 765 and output tokens 36, 88, 91, 145 per task; the plan arms made fewer steps (3.4 to 3.6 against 4.2,
+    plan2 4.4); the gain was uneven by type (diff 0% to 27% to 73%, total 13% to 40%, instock 60% to 73% to 47%).'
+ers:
+  conclusion:
+    date: '2026-12-29'
+    N: 2.0
+    E: 1.5
+    R: 3.0
+    trl: 3
+    A: 3.0
+    C: 2.5
+    justification:
+      N: 'The two 2026-12-29 searches (snippet-level) found full-horizon against step-by-step planning with 2 to 3 times fewer
+        input tokens (arXiv:2605.08477), Plan+ReAct helping Qwen2.5-7B at higher hop counts (arXiv:2602.21265) and work on
+        executing declared plans (arXiv:2609.38108); none varies the length of the plan for a small model: 2.0.'
+      E: 'A pre-registered design with a passed validity gate and the same tasks in all arms; C2 is confirmed but C1 and C3
+        are not confirmed, with 60 tasks, four clusters and wide intervals, a simulated catalogue and one 4-bit model: 1.5.'
+      R: 'Pinned uv.lock, committed code, generated tasks and tools, plan pushed before the final run (commit 9cb18f5f); one-command
+        script; greedy decoding stable but not bit-deterministic across batches; 00:20:59 of summed run time (smoke test included);
+        no clean-clone run and no third-party reproduction: 3.0.'
+      T: 'TRL 3: a controlled test of one small model on a simulated tool loop; not yet tried in a real coding loop.'
+      A: 'Directly usable by builders of small local tool agents: a short plan before the first tool call raised accuracy
+        by 17 to 23 points at similar input tokens in this test, with the caveat that the best length is not identified and
+        the tasks are simple: 3.0.'
+      C: 'Planning in tool-using agents and the token cost of agent loops are a live topic in 2026 (the references came from
+        the two searches): 2.5.'
+    search_queries:
+    - plan length effect agent tool use accuracy token cost short plan vs long plan ReAct planning steps small language models
+    - plan-then-execute versus step-by-step agents input tokens reduction full-horizon planning tool calls benchmark accuracy
+  last_commit:
+    date: '2026-12-29'
+    N: 2.0
+    E: 1.5
+    R: 3.0
+    trl: 3
+    A: 3.0
+    C: 2.5
+    justification:
+      N: 'The two 2026-12-29 searches (snippet-level) found full-horizon against step-by-step planning with 2 to 3 times fewer
+        input tokens (arXiv:2605.08477), Plan+ReAct helping Qwen2.5-7B at higher hop counts (arXiv:2602.21265) and work on
+        executing declared plans (arXiv:2609.38108); none varies the length of the plan for a small model: 2.0.'
+      E: 'A pre-registered design with a passed validity gate and the same tasks in all arms; C2 is confirmed but C1 and C3
+        are not confirmed, with 60 tasks, four clusters and wide intervals, a simulated catalogue and one 4-bit model: 1.5.'
+      R: 'Pinned uv.lock, committed code, generated tasks and tools, plan pushed before the final run (commit 9cb18f5f); one-command
+        script; greedy decoding stable but not bit-deterministic across batches; 00:20:59 of summed run time (smoke test included);
+        no clean-clone run and no third-party reproduction: 3.0.'
+      T: 'TRL 3: a controlled test of one small model on a simulated tool loop; not yet tried in a real coding loop.'
+      A: 'Directly usable by builders of small local tool agents: a short plan before the first tool call raised accuracy
+        by 17 to 23 points at similar input tokens in this test, with the caveat that the best length is not identified and
+        the tasks are simple: 3.0.'
+      C: 'Planning in tool-using agents and the token cost of agent loops are a live topic in 2026 (the references came from
+        the two searches): 2.5.'
+    search_queries:
+    - plan length effect agent tool use accuracy token cost short plan vs long plan ReAct planning steps small language models
+    - plan-then-execute versus step-by-step agents input tokens reduction full-horizon planning tool calls benchmark accuracy

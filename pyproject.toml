@@ -1,0 +1,20 @@
+[project]
+name = "e072-plan-length"
+version = "0.1.0"
+description = "ExperimentsAI E000072: length of the initial plan in a tool loop, accuracy and input tokens of a local model"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "vllm",
+    "tiktoken",
+    "numpy",
+    "scipy",
+    "pyyaml",
+    "huggingface_hub",
+    "ziglang",
+]
+
+[tool.uv]
+package = false
+# Triton (vLLM) compiles a helper that includes Python.h; Ubuntu's system Python has no headers without python3-dev,
+# while uv's managed Python does. This makes `uv sync` use the managed one (downloaded once, about 30 MB).
+python-preference = "only-managed"
